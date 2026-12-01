@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FEATURED_DRINKS, MENU_DRINKS, formatPeso } from '../data/menu'
 import AdminLoyalty from '../components/AdminLoyalty'
+import { EMPTY_ORDER_FILTER, drinkNames, filterOrders, isFiltering, ordersTotal } from '../data/orderFilter'
 
 const ADMIN_KEY_STORAGE = 'mori-matcha-admin-key'
 const STATUSES = ['pending', 'paid', 'shipped']
@@ -73,6 +74,11 @@ export default function AdminPage() {
   const [view, setView] = useState('orders')
   const [trashOrders, setTrashOrders] = useState(null)
   const [trashLoading, setTrashLoading] = useState(false)
+  const [filter, setFilter] = useState(EMPTY_ORDER_FILTER)
+  const shownOrders = useMemo(() => filterOrders(orders || [], filter), [orders, filter])
+  const drinkOptions = useMemo(() => drinkNames(ALL_DRINKS.map((d) => d.name), orders), [orders])
+  const filtering = isFiltering(filter)
+  const setFilterField = (field) => (e) => setFilter((f) => ({ ...f, [field]: e.target.value }))
 
   const loadOrders = useCallback(async (key) => {
     setLoading(true)
@@ -301,8 +307,9 @@ export default function AdminPage() {
               <button
                 type="button"
                 className="btn btn-ghost"
-                onClick={() => downloadOrdersCsv(orders || [])}
-                disabled={!orders || orders.length === 0}
+                onClick={() => downloadOrdersCsv(shownOrders)}
+                disabled={shownOrders.length === 0}
+                title={filtering ? 'Downloads only the orders that match the filter' : undefined}
               >
                 Download CSV
               </button>
@@ -334,6 +341,63 @@ export default function AdminPage() {
 
       {view === 'orders' && orders && orders.length === 0 && <p>No orders yet.</p>}
       {view === 'orders' && orders && orders.length > 0 && (
+        <div className="admin-order-filters" role="search" aria-label="Filter orders">
+          <label className="admin-order-filter-search">
+            Search
+            <input type="search" placeholder="Order # or drink" value={filter.q} onChange={setFilterField('q')} />
+          </label>
+          <label>
+            Drink
+            <select value={filter.drink} onChange={setFilterField('drink')}>
+              <option value="">All drinks</option>
+              {drinkOptions.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Status
+            <select value={filter.status} onChange={setFilterField('status')}>
+              <option value="">All</option>
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Payment
+            <select value={filter.payment} onChange={setFilterField('payment')}>
+              <option value="">All</option>
+              {PAYMENT_METHODS.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+              <option value="none">Not set</option>
+            </select>
+          </label>
+          <label>
+            From
+            <input type="date" value={filter.from} max={filter.to || undefined} onChange={setFilterField('from')} />
+          </label>
+          <label>
+            To
+            <input type="date" value={filter.to} min={filter.from || undefined} onChange={setFilterField('to')} />
+          </label>
+          <button type="button" className="btn btn-ghost admin-small" onClick={() => setFilter(EMPTY_ORDER_FILTER)} disabled={!filtering}>
+            Clear filters
+          </button>
+          <p className="admin-order-filter-summary" aria-live="polite">
+            {filtering ? `Showing ${shownOrders.length} of ${orders.length} orders` : `${orders.length} orders`} · {formatPeso(ordersTotal(shownOrders))}
+          </p>
+        </div>
+      )}
+      {view === 'orders' && orders && orders.length > 0 && shownOrders.length === 0 && <p>No orders match these filters.</p>}
+      {view === 'orders' && shownOrders.length > 0 && (
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
@@ -348,7 +412,7 @@ export default function AdminPage() {
               </tr>
             </thead>
             <tbody>
-              {orders.map((order) => (
+              {shownOrders.map((order) => (
                 <tr key={order.order_number}>
                   <td>{formatTimestamp(order.created_at)}</td>
                   <td>{order.order_number}</td>

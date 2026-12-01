@@ -293,6 +293,25 @@ test('a paid order of any drink on the menu, in either size, shows in "Choose a 
   assert.equal(res.body.stamped, 1)
 })
 
+test('orders placed before the loyalty card started are not offered and cannot be stamped', async () => {
+  const { number } = await newCard()
+  await addOrder('MM-OLD'); await addOrder('MM-EDGE'); await addOrder('MM-FIRSTDAY'); await addOrder('MM-NEW')
+  // Manila is UTC+8: 15:59 UTC on 7 Nov is 23:59 on 7 Nov in Manila (before), 16:00 UTC is midnight on 8 Nov (the first day).
+  await db.query(`UPDATE orders SET created_at = '2026-09-20T03:00:00Z' WHERE order_number = 'MM-OLD'`)
+  await db.query(`UPDATE orders SET created_at = '2026-11-07T15:59:00Z' WHERE order_number = 'MM-EDGE'`)
+  await db.query(`UPDATE orders SET created_at = '2026-11-07T16:00:00Z' WHERE order_number = 'MM-FIRSTDAY'`)
+  const r = await call({ action: 'eligible' })
+  assert.deepEqual(r.body.orders.map((o) => o.orderNumber).sort(), ['MM-FIRSTDAY', 'MM-NEW'])
+  for (const old of ['MM-OLD', 'MM-EDGE']) {
+    const res = await stamp(number, old)
+    assert.equal(res.code, 409, old)
+    assert.match(res.body.error, /before the loyalty card started \(Nov 8, 2026\)/)
+  }
+  assert.equal(await balance(number), 0)
+  assert.equal((await stamp(number, 'MM-FIRSTDAY')).code, 200)
+  assert.equal(await balance(number), 1)
+})
+
 // ---- rewards -------------------------------------------------------------------------------------------------------------
 test('a reward needs 9 stamps and cannot be taken early', async () => {
   const { number } = await newCard()

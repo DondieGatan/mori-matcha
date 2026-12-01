@@ -10,6 +10,10 @@ export const REWARD_TEXT = 'a free drink of your choice'
 // One stamp per drink in an order the café has marked as paid. These two limits tie a stamp to real money:
 // an order can never give more stamps than its total pays for at the cheapest drink, and never more than one card's worth.
 export const MAX_STAMPS_PER_ORDER = STAMPS_PER_REWARD
+
+// The loyalty card started on this day (Manila time). Orders placed before it never earn stamps and are not offered in
+// "Choose a paid order"; they stay in the order history as they are.
+export const LOYALTY_START = '2026-11-08'
 export const CHEAPEST_DRINK_PRICE = Math.min(...[...FEATURED_DRINKS, ...MENU_DRINKS].map((d) => d.price))
 
 // Card numbers look like LC-7K3Q. The alphabet leaves out look-alike characters (0/O, 1/I/L) so they are easy to read out.
