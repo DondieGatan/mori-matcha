@@ -1,4 +1,6 @@
 import { useBump } from '../hooks/useBump'
+import ChristmasLights from './ChristmasLights'
+import { isChristmas } from '../data/season'
 
 export default function Header({ cartCount, bumpKey, onOpenCart, onPartyPage = false }) {
   const cartBtnRef = useBump(bumpKey)
@@ -38,6 +40,7 @@ export default function Header({ cartCount, bumpKey, onOpenCart, onPartyPage = f
           )}
         </nav>
       </div>
+      {isChristmas && <ChristmasLights />}
     </header>
   )
 }

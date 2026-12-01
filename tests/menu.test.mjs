@@ -22,7 +22,7 @@ test('the 16oz prices match the price list', () => {
   const expected = {
     'classic-matcha-latte': [160, 190], 'matcha-sea-salt': [170, 200], 'ube-matcha-latte': [190, 220],
     'mango-matcha-bliss': [190, 220], 'strawberry-matcha-latte': [190, 220], 'oreo-cloud-matcha': [200, 230],
-    'blueberry-matcha': [190, 220],
+    'blueberry-matcha': [190, 220], 'strawberry-hojicha': [170, 200], 'classic-hojicha': [150, 180],
   }
   for (const [key, [p12, p16]] of Object.entries(expected)) {
     assert.equal(unitPriceFor(byKey(key).price, '12oz'), p12, key + ' 12oz')
@@ -52,8 +52,25 @@ test('no drink key is duplicated and every drink has sugar data', () => {
   for (const k of keys) assert.ok(SUGAR_DATA[k], k)
 })
 
-test('the loyalty stamp cap still uses the cheapest 12oz price', () => {
-  assert.equal(CHEAPEST_DRINK_PRICE, 160)
+test('the loyalty stamp cap uses the cheapest 12oz price (now the Classic Hojicha)', () => {
+  assert.equal(CHEAPEST_DRINK_PRICE, 150)
+})
+
+test('the two hojicha drinks are on the menu, first in the grid, with sugar levels, oat milk and a new badge', () => {
+  assert.deepEqual(MENU_DRINKS.slice(0, 2).map((d) => [d.name, d.price, d.badge]), [['Strawberry Hojicha', 170, 'New'], ['Classic Hojicha', 150, 'New']])
+  for (const k of ['strawberry-hojicha', 'classic-hojicha']) {
+    assert.ok(SUGAR_DATA[k], k)
+    assert.ok(MILK_ELIGIBLE_DRINKS.includes(k), k)
+  }
+})
+
+test('the assistant tells the hojicha drinks apart from the strawberry and classic matcha', () => {
+  assert.match(ruleAnswer('how much is the strawberry hojicha?'), /Strawberry Hojicha is ₱170 for 12oz or ₱200 for 16oz/)
+  assert.match(ruleAnswer('how much is the classic hojicha'), /Classic Hojicha is ₱150 for 12oz or ₱180 for 16oz/)
+  assert.match(ruleAnswer('do you have hojica?'), /Classic Hojicha is ₱150/)
+  assert.match(ruleAnswer('how much is the strawberry'), /Strawberry Matcha Latte is ₱190/)
+  assert.match(ruleAnswer('how much is the classic'), /Classic Matcha Latte is ₱160/)
+  assert.match(buildFacts({}), /Strawberry Hojicha: ₱170 for 12oz or ₱200 for 16oz/)
 })
 
 test('the assistant knows both sizes, both prices and Blueberry Matcha', () => {

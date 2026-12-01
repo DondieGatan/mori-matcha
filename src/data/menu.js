@@ -6,6 +6,8 @@ export const SUGAR_DATA = {
   'matcha-sea-salt': { unit: 'Agave Syrup', levels: { '25%': 5, '50%': 8, Regular: 15, Sweet: 20 } },
   'oreo-cloud-matcha': { unit: 'Condensed Milk', levels: { '25%': 3, '50%': 5, Regular: 8, Sweet: 15 } },
   'blueberry-matcha': { unit: 'Agave Syrup', levels: { '25%': 5, '50%': 8, Regular: 15, Sweet: 20 } },
+  'strawberry-hojicha': { unit: 'Agave Syrup', levels: { '25%': 5, '50%': 8, Regular: 15, Sweet: 20 } },
+  'classic-hojicha': { unit: 'Agave Syrup', levels: { '25%': 5, '50%': 8, Regular: 15, Sweet: 20 } },
 }
 
 // Every drink comes in both sizes. The listed price is the 12oz price; 16oz adds a flat surcharge on top.
@@ -28,6 +30,8 @@ export const MILK_ELIGIBLE_DRINKS = [
   'mango-matcha-bliss',
   'oreo-cloud-matcha',
   'blueberry-matcha',
+  'strawberry-hojicha',
+  'classic-hojicha',
 ]
 
 // Featured drinks get the larger highlighted card treatment at the top of
@@ -55,6 +59,24 @@ export const FEATURED_DRINKS = [
 ]
 
 export const MENU_DRINKS = [
+  {
+    key: 'strawberry-hojicha',
+    name: 'Strawberry Hojicha',
+    img: '/assets/strawberry-hojicha.jpg',
+    imgAlt: 'Strawberry Hojicha, roasted hojicha over creamy milk and a swirled strawberry layer, in a clear cup with ice',
+    description: 'Roasted hojicha poured over creamy milk and a sweet strawberry layer.',
+    price: 170,
+    badge: 'New',
+  },
+  {
+    key: 'classic-hojicha',
+    name: 'Classic Hojicha',
+    img: '/assets/classic-hojicha.jpg',
+    imgAlt: 'Classic Hojicha, roasted hojicha poured over milk and ice in a tall glass',
+    description: 'Hojicha is a roasted Japanese green tea with a toasty, nutty taste, poured over creamy milk and ice.',
+    price: 150,
+    badge: 'New',
+  },
   {
     key: 'blueberry-matcha',
     name: 'Blueberry Matcha',
