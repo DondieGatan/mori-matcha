@@ -12,6 +12,7 @@ import {
   STAMPS_PER_REWARD, CARD_SLOTS, stampsForOrder, CHEAPEST_DRINK_PRICE, MAX_STAMPS_PER_ORDER,
   CARD_VALID_DAYS, EXPIRY_WARNING_DAYS, addDays, todayInManila, normalizeDate, formatDate, describeDaysLeft,
 } from '../src/data/loyalty.js'
+import { FEATURED_DRINKS, MENU_DRINKS, unitPriceFor } from '../src/data/menu.js'
 
 const KEY = 'test-admin-key-123'
 process.env.ADMIN_KEY = KEY
@@ -262,6 +263,34 @@ test('eligible orders hides stamped, unpaid and trashed orders', async () => {
   await stamp(number, 'MM-A')
   const r = await call({ action: 'eligible' })
   assert.deepEqual(r.body.orders.map((o) => o.orderNumber), ['MM-B'])
+})
+
+test('a paid order of any drink on the menu, in either size, shows in "Choose a paid order" and earns its stamp', async () => {
+  const { number } = await newCard()
+  const menu = [...FEATURED_DRINKS, ...MENU_DRINKS]
+  const expected = []
+  for (const [i, d] of menu.entries()) {
+    for (const size of ['12oz', '16oz']) {
+      const unitPrice = unitPriceFor(d.price, size, 'Regular Milk')
+      const orderNumber = `MM-MENU${i}-${size}`
+      await addOrder(orderNumber, { total: unitPrice, items: [{ name: d.name, size, level: 'Regular', milk: 'Regular Milk', qty: 1, unitPrice }] })
+      expected.push(orderNumber)
+    }
+  }
+  const r = await call({ action: 'eligible' })
+  assert.equal(r.code, 200)
+  const byNumber = Object.fromEntries(r.body.orders.map((o) => [o.orderNumber, o]))
+  for (const n of expected) {
+    assert.ok(byNumber[n], n + ' is missing from the paid orders')
+    assert.equal(byNumber[n].stamps, 1, n + ' should earn one stamp')
+  }
+  const names = new Set(r.body.orders.flatMap((o) => o.items.map((it) => it.name)))
+  for (const d of menu) assert.ok(names.has(d.name), d.name)
+  // the cheapest drink on its own (a 12oz Classic Hojicha, 150) still earns its stamp
+  const hojicha = expected[menu.findIndex((d) => d.key === 'classic-hojicha') * 2]
+  const res = await stamp(number, hojicha)
+  assert.equal(res.code, 200)
+  assert.equal(res.body.stamped, 1)
 })
 
 // ---- rewards -------------------------------------------------------------------------------------------------------------

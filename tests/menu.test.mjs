@@ -133,3 +133,11 @@ test('availability set by staff reaches the assistant for the new drink too', ()
   assert.match(buildFacts({ 'blueberry-matcha': 'unavailable' }), /Blueberry Matcha: currently unavailable/)
   assert.match(ruleAnswer('is the blueberry available?', { 'blueberry-matcha': 'coming_soon' }), /coming soon/i)
 })
+
+test('only the newest drinks carry the New badge, and the assistant lists just those as new', () => {
+  const newOnes = ALL.filter((d) => d.badge === 'New').map((d) => d.name)
+  assert.deepEqual(newOnes, ['Strawberry Hojicha', 'Classic Hojicha', 'Blueberry Matcha'])
+  assert.match(buildFacts({}), /new drinks: Strawberry Hojicha, Classic Hojicha, Blueberry Matcha\)/)
+  const sentence = (ruleAnswer('what are your new drinks?').match(/Our new drinks are [^.]*\./) || [''])[0]
+  assert.equal(sentence, 'Our new drinks are the Strawberry Hojicha, Classic Hojicha, Blueberry Matcha.')
+})
