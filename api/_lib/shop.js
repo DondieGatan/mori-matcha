@@ -91,7 +91,7 @@ function availabilityNote(statuses) {
 const ABOUT =
   `Mori Matcha began as a home café in Imus, Cavite, built on a simple idea: matcha made properly, whisked fresh for every cup, ` +
   `never sitting around pre-made. Every drink is built to order, using ceremonial-grade matcha, the way you like it: classic and clean, ` +
-  `creamy ube, bright strawberry, blueberry, mango, or Oreo cloud. Drinks cost ${PRICE_RANGE}.`
+  `creamy ube, bright strawberry, blueberry, mango, or Oreo cloud, and now roasted hojicha too (classic or strawberry). Drinks cost ${PRICE_RANGE}.`
 
 const RITUAL =
   'The café describes its ritual in three words: whisk, which means every drink is freshly prepared; pour, which means you build your own matcha; and enjoy, every sip. The party cart uses the line "Whisk. Pour. Enjoy."'
@@ -230,6 +230,8 @@ const ALIASES = {
   'mango-matcha-bliss': ['mango'],
   'oreo-cloud-matcha': ['oreo'],
   'blueberry-matcha': ['blueberry'],
+  'strawberry-hojicha': ['strawberry hojicha', 'hojicha strawberry', 'strawberry hoji'],
+  'classic-hojicha': ['classic hojicha', 'hojicha', 'hoji cha', 'houjicha'],
 }
 
 // Customers misspell words ("reccomendation", "stawberry"). Before the keyword rules run, words close to one of the words the rules
@@ -237,7 +239,7 @@ const ALIASES = {
 const VOCAB = [
   'recommend', 'recommends', 'recommended', 'recommendation', 'recommendations', 'suggest', 'suggested', 'suggestion', 'suggestions',
   'popular', 'favorite', 'favourite', 'bestseller', 'available', 'availability', 'delivery', 'payment', 'loyalty', 'membership',
-  'strawberry', 'blueberry', 'classic', 'mango', 'matcha', 'sweetness', 'sweeter', 'bitter', 'creamy', 'fruity', 'chocolate',
+  'strawberry', 'blueberry', 'classic', 'hojicha', 'mango', 'matcha', 'sweetness', 'sweeter', 'bitter', 'creamy', 'fruity', 'chocolate',
   'location', 'address', 'opening', 'ordering', 'website', 'schedule', 'cheapest', 'expensive',
   'ingredients', 'allergy', 'allergies', 'reservation', 'birthday', 'package', 'packages', 'instagram', 'facebook',
 ]
@@ -275,6 +277,21 @@ export function fixTypos(text) {
 }
 
 const money = formatPeso
+
+// The drink whose alias matches the most text wins, so "strawberry hojicha" is the hojicha, not the Strawberry Matcha Latte.
+function drinkMentioned(t) {
+  let best = null
+  let bestLen = 0
+  for (const d of DRINKS) {
+    for (const a of ALIASES[d.key] || []) {
+      if (a.length > bestLen && t.includes(a)) {
+        best = d
+        bestLen = a.length
+      }
+    }
+  }
+  return best
+}
 const drinkList = () => DRINKS.map((d) => `${d.name} ${money(d.price)} (12oz) or ${money(d.price + SIZE_SURCHARGE)} (16oz)`).join(', ')
 
 const INTENTS = [
@@ -282,7 +299,7 @@ const INTENTS = [
     id: 'drink',
     test: (t) => DRINKS.some((d) => (ALIASES[d.key] || []).some((a) => t.includes(a))),
     answer: (t, s) => {
-      const d = DRINKS.find((x) => (ALIASES[x.key] || []).some((a) => t.includes(a)))
+      const d = drinkMentioned(t)
       const st = s[d.key]
       const state = st === 'unavailable' ? ' It is unavailable right now.' : st === 'coming_soon' ? ' It is coming soon and cannot be ordered yet.' : ''
       return (

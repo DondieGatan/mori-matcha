@@ -1,0 +1,179 @@
+/* Christmas look. Everything here only applies while <html data-season="christmas"> is set (see src/data/season.js), so
+   switching the season off brings back the normal site without touching any other style. */
+
+:root {
+  --xmas-red: #a3262c;
+  --xmas-red-deep: #7c1a20;
+  --xmas-gold: #c39a4b;
+  --xmas-pine: #1f3a28;
+}
+
+/* Snow sits above the page but below the header, the cart and every pop-up, and never takes a click. */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9;
+  pointer-events: none;
+}
+
+html[data-season='christmas'] .nav {
+  border-bottom-color: var(--xmas-gold);
+}
+
+/* Santa hat on the logo */
+html[data-season='christmas'] .nav-brand { position: relative; }
+html[data-season='christmas'] .nav-brand::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: -13px;
+  width: 30px;
+  height: 25px;
+  transform: rotate(-18deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M5 26 C8 13 18 3 30 5 C35 6 38 11 37 17 L33 17 C33 13 30 11 27 12 C21 14 17 19 15 26 Z' fill='%23b3262e'/%3E%3Cpath d='M9 25 C12 16 19 9 28 8' fill='none' stroke='%23d9474d' stroke-width='2' stroke-linecap='round' opacity='.7'/%3E%3Crect x='2' y='23' width='24' height='9' rx='4.5' fill='%23fffdf8'/%3E%3Ccircle cx='35' cy='19' r='4.5' fill='%23fffdf8'/%3E%3C/svg%3E") no-repeat center / contain;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+  pointer-events: none;
+}
+
+/* String of lights hanging under the header */
+.xmas-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 20px;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 6px;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 50% 80% at 50% 0, transparent 70%, rgba(31, 58, 40, 0.85) 72%, rgba(31, 58, 40, 0.85) 80%, transparent 83%)
+    repeat-x 0 -4px / 44px 14px;
+}
+
+.xmas-bulb {
+  position: relative;
+  top: 5px;
+  width: 7px;
+  height: 11px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  animation: xmas-twinkle 2.4s ease-in-out infinite;
+}
+
+.xmas-bulb::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 1px;
+  width: 5px;
+  height: 4px;
+  border-radius: 1px;
+  background: #3b4a3e;
+}
+
+.xmas-bulb-red { background: #e0343c; --glow: rgba(224, 52, 60, 0.75); }
+.xmas-bulb-gold { background: #f1c04f; --glow: rgba(241, 192, 79, 0.8); }
+.xmas-bulb-green { background: #3fb05f; --glow: rgba(63, 176, 95, 0.75); }
+.xmas-bulb-white { background: #fff7df; --glow: rgba(255, 247, 223, 0.9); }
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px 2px var(--glow); }
+  50% { opacity: 0.45; box-shadow: 0 0 1px 0 var(--glow); }
+}
+
+@media (max-width: 640px) {
+  .xmas-lights .xmas-bulb:nth-child(n + 17) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb { animation: none; box-shadow: 0 0 4px 1px var(--glow); }
+}
+
+/* Hero: warm red and gold glows, snowflakes instead of leaves */
+html[data-season='christmas'] .hero::before {
+  background:
+    radial-gradient(ellipse 42% 60% at 22% 35%, rgba(163, 38, 44, 0.10), transparent 65%),
+    radial-gradient(ellipse 38% 55% at 88% 75%, rgba(195, 154, 75, 0.20), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 55% 5%, rgba(31, 58, 40, 0.08), transparent 65%);
+}
+
+html[data-season='christmas'] .hero::after {
+  opacity: 0.22;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg stroke='%23a3262c' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cg id='a'%3E%3Cpath d='M0-44V44M0-30l-9-9M0-30l9-9M0 30l-9 9M0 30l9 9'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg stroke='%23c39a4b' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cg id='a'%3E%3Cpath d='M0-44V44M0-30l-9-9M0-30l9-9M0 30l-9 9M0 30l9 9'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px, 120px 120px;
+}
+
+html[data-season='christmas'] .eyebrow { color: var(--xmas-red); }
+
+.hero-season-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 7px 14px;
+  border: 1px dashed var(--xmas-gold);
+  border-radius: 999px;
+  color: var(--xmas-red-deep);
+  font-size: 0.85rem;
+  background: rgba(255, 253, 248, 0.6);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.hero-season-note span { color: var(--xmas-gold); }
+.hero-season-note:hover { background: rgba(255, 253, 248, 0.95); transform: translateY(-1px); }
+
+/* Buttons and badges in Christmas red, with a gold glow on hover */
+html[data-season='christmas'] .btn-primary { background: var(--xmas-red); color: #fffdf8; }
+html[data-season='christmas'] .btn-primary:hover {
+  background: var(--xmas-red-deep);
+  box-shadow: 0 10px 24px rgba(124, 26, 32, 0.32), 0 0 0 3px rgba(195, 154, 75, 0.35);
+}
+html[data-season='christmas'] .btn-ghost { border-color: var(--xmas-red); color: var(--xmas-red); }
+html[data-season='christmas'] .menu-badge-new {
+  background: var(--xmas-red);
+  box-shadow: 0 0 0 1.5px var(--xmas-gold);
+}
+
+/* A small holly sprig under centred section titles */
+html[data-season='christmas'] .section-title.center::after {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 22px;
+  margin: 12px auto 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 22'%3E%3Cpath d='M30 11 C24 3 14 2 6 6 C10 7 11 10 9 12 C13 11 15 14 14 17 C20 14 26 15 30 11 Z' fill='%232d4433'/%3E%3Cpath d='M34 11 C40 3 50 2 58 6 C54 7 53 10 55 12 C51 11 49 14 50 17 C44 14 38 15 34 11 Z' fill='%232d4433'/%3E%3Ccircle cx='28' cy='14' r='3.4' fill='%23a3262c'/%3E%3Ccircle cx='35' cy='15' r='3.4' fill='%23a3262c'/%3E%3Ccircle cx='31.5' cy='9.5' r='3.4' fill='%23b8323a'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Footer: pine green under a line of snow */
+html[data-season='christmas'] .footer {
+  position: relative;
+  background: var(--xmas-pine);
+  color: rgba(245, 238, 218, 0.8);
+  border-top: none;
+  padding-top: 40px;
+}
+
+html[data-season='christmas'] .footer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 14px;
+  background: radial-gradient(circle at 12px -2px, #fffdf8 11px, transparent 11.5px) repeat-x 0 0 / 24px 14px;
+}
+
+html[data-season='christmas'] .footer a { color: #f5eeda; }
+
+.footer-greeting {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem;
+  font-style: italic;
+  color: #f1d9a0;
+  margin: 0 0 6px;
+}

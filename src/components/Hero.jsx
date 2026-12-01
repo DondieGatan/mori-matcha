@@ -1,3 +1,5 @@
+import { isChristmas } from '../data/season'
+
 export default function Hero() {
   return (
     <section id="top" className="hero">
@@ -9,7 +11,7 @@ export default function Hero() {
       </div>
 
       <div className="hero-content">
-        <p className="eyebrow">Freshly Whisked · Made to Order</p>
+        <p className="eyebrow">{isChristmas ? 'Merry Christmas · Freshly Whisked' : 'Freshly Whisked · Made to Order'}</p>
         <h1>
           MORI
           <br />
@@ -21,6 +23,11 @@ export default function Hero() {
         <a href="#menu" className="btn btn-primary">
           View the Menu
         </a>
+        {isChristmas && (
+          <a href="#menu" className="hero-season-note">
+            <span aria-hidden="true">✦</span> New this season: Strawberry Hojicha &amp; Classic Hojicha
+          </a>
+        )}
       </div>
     </section>
   )
