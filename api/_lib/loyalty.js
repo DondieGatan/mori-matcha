@@ -12,6 +12,7 @@ import {
   CARD_NUMBER_PATTERN,
   CARD_VALID_DAYS,
   EXPIRY_WARNING_DAYS,
+  LOYALTY_START,
   STAMPS_PER_REWARD,
   addDays,
   formatDate,
@@ -256,13 +257,14 @@ export async function searchCards(sql, { q, includeDeleted, expiry }) {
   }
 }
 
-// Paid orders that have not been stamped yet, newest first, with how many stamps each would earn.
+// Paid orders placed since the loyalty card started that have not been stamped yet, newest first, with how many stamps each would earn.
 export async function eligibleOrders(sql) {
   await ensureTables(sql)
   const { rows } = await sql`
     SELECT o.order_number, o.items, o.total, o.created_at
     FROM orders o
     WHERE o.status IN ('paid', 'shipped') AND o.deleted_at IS NULL
+      AND o.created_at >= (${LOYALTY_START}::date)::timestamp AT TIME ZONE 'Asia/Manila'
       AND NOT EXISTS (SELECT 1 FROM loyalty_ledger l WHERE l.kind = 'stamp' AND l.order_number = o.order_number)
     ORDER BY o.created_at DESC LIMIT 50
   `
@@ -302,11 +304,15 @@ export async function stampCard(sql, { cardNumber, orderNumber, staff, note }) {
   if (!/^[A-Za-z0-9-]{3,40}$/.test(order)) return fail(400, 'That is not a valid order number')
   await ensureTables(sql)
 
-  const { rows: found } = await sql`SELECT items, total, status, deleted_at FROM orders WHERE order_number = ${order}`
+  const { rows: found } = await sql`
+    SELECT items, total, status, deleted_at, created_at < (${LOYALTY_START}::date)::timestamp AT TIME ZONE 'Asia/Manila' AS before_start
+    FROM orders WHERE order_number = ${order}
+  `
   if (found.length === 0) return fail(404, 'No order with that number')
   const o = found[0]
   if (o.deleted_at) return fail(409, 'That order is in the trash')
   if (o.status !== 'paid' && o.status !== 'shipped') return fail(409, 'Mark the order as paid first')
+  if (o.before_start) return fail(409, `That order was placed before the loyalty card started (${formatDate(LOYALTY_START)}), so it cannot earn stamps`)
   const stamps = stampsForOrder(o.items, Number(o.total))
   if (stamps < 1) return fail(409, 'The order total is too small to earn a stamp')
 
@@ -319,7 +325,8 @@ export async function stampCard(sql, { cardNumber, orderNumber, staff, note }) {
       FROM loyalty_cards c
       WHERE c.card_number = ${number} AND c.disabled_at IS NULL AND c.deleted_at IS NULL
         AND (c.expires_on IS NULL OR c.expires_on >= (now() AT TIME ZONE 'Asia/Manila')::date)
-        AND EXISTS (SELECT 1 FROM orders o WHERE o.order_number = ${order} AND o.deleted_at IS NULL AND o.status IN ('paid', 'shipped'))
+        AND EXISTS (SELECT 1 FROM orders o WHERE o.order_number = ${order} AND o.deleted_at IS NULL AND o.status IN ('paid', 'shipped')
+          AND o.created_at >= (${LOYALTY_START}::date)::timestamp AT TIME ZONE 'Asia/Manila')
       ON CONFLICT (order_number) WHERE kind = 'stamp' DO NOTHING
       RETURNING card_id, stamps
     ), upd AS (
